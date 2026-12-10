@@ -1,0 +1,30 @@
+id = "multica-monitor"
+name = "Multica Monitor"
+version = "1.0.0"
+description = "Monitor Multica inbox mentions and let Yuki inspect issues and post comments."
+entrypoint = "multica_monitor:MulticaMonitorPlugin"
+
+plugin_api = "9.0"
+yuki_requires = ">=4.0.0,<5.0"
+
+permissions = [
+  "background.worker",
+  "network.http.allowlisted",
+  "storage.private",
+  "plugin.config.read",
+  "plugin.config.write",
+  "command.register",
+  "tool.register",
+  "notification.publish",
+  "notification.agent",
+]
+
+secrets = ["MULTICA_TOKEN"]
+
+[network]
+allowed_hosts = ["api.multica.ai"]
+
+[limits]
+background_tasks = 1
+http_concurrency = 4
+storage_mb = 50
