@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import re
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta, timezone
 from typing import Any
 from weakref import WeakValueDictionary
 
@@ -28,6 +28,7 @@ from .config import (
 )
 
 STATE_NAMESPACE = "workspace_state_v1"
+BEIJING = timezone(timedelta(hours=8))
 OBSERVED_NAMESPACE = "inbox_observed_v1"
 DIAGNOSTICS_NAMESPACE = "workspace_diagnostics_v1"
 MAX_SEEN = 2000
@@ -64,6 +65,17 @@ class StateConflict(RuntimeError):
 
 def render_readable_mentions(text: str) -> str:
     return _MENTION_LINK_RE.sub(lambda m: m.group(1), text)
+
+
+def beijing_time(raw: object) -> str:
+    """A Multica timestamp as Yuki shows it: Beijing time with its offset, to the second."""
+    text = str(raw or "").strip()
+    try:
+        parsed = datetime.fromisoformat(text)
+    except ValueError:
+        return text
+    aware = parsed if parsed.tzinfo is not None else parsed.replace(tzinfo=UTC)
+    return aware.astimezone(BEIJING).isoformat(timespec="seconds")
 
 
 def _parse_occurred_at(raw: object, fallback: datetime) -> datetime:

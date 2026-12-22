@@ -12,6 +12,8 @@ Explicitly enumerates failure cases and exercises the full plugin lifecycle:
    Idempotency-Key, mark_inbox_read, list_people, and invalid-input rejections)
 9. Read-only `observe()` projection & invalid cursor rejection
 10. Reproducible JSON artifact emission at `artifacts/e2e-verification-artifact.json`
+11. Times: inbox, issue, comment list, new comment and `multica status` show UTC, so a reader
+    who tells the user the time is eight hours off, and off by a day after 16:00 UTC
 """
 
 from __future__ import annotations
@@ -585,6 +587,9 @@ async def test_e2e_multica_monitor_full_flow_and_failure_modes(tmp_path: Path) -
     assert issue_out.assignee == "member:Owner"
     assert len(issue_out.recent_comments) == 1
     assert issue_out.recent_comments[0].author == "agent:worker_agent"
+    assert issue_out.recent_comments[0].created_at == "2026-12-10T19:55:00+08:00"
+    inbox_times = {item.id: item.created_at for item in inbox_out.items}
+    assert inbox_times["inbox-new-mention-1"] == "2026-12-10T20:04:00+08:00"
 
     add_comment = registrar.tools["multica_add_comment"]
     blank_res = await add_comment.handler(add_comment.input_model(issue="PRJ-42", content="   "))
@@ -612,6 +617,7 @@ async def test_e2e_multica_monitor_full_flow_and_failure_modes(tmp_path: Path) -
     )
     assert created_1.id == created_2.id
     assert created_1.parent_id == COMMENT_ID_1
+    assert created_1.created_at.endswith("+08:00")
     assert len(server.comments[ISSUE_ID]) == 2  # idempotent replay did NOT create a 3rd comment
 
     list_comments = registrar.tools["multica_list_comments"]
@@ -633,6 +639,7 @@ async def test_e2e_multica_monitor_full_flow_and_failure_modes(tmp_path: Path) -
     # 9. Command status + observe + invalid cursor failure
     status_res = await cmd.handler(cmd.argument_model(text="status"))
     assert status_res.ok and "Demo Team" in status_res.text
+    assert "+08:00" in status_res.text and "+00:00" not in status_res.text
 
     obs_final = await plugin.observe(
         _FakeObservationContext(ctx), PluginObservationRequest(limit=10)
