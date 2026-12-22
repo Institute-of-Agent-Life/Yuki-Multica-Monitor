@@ -19,7 +19,7 @@ from .config import (
     load_config,
     save_workspaces,
 )
-from .polling import MulticaPoller, target_key
+from .polling import MulticaPoller, beijing_time, target_key
 
 
 class MulticaCommandArguments(StrictModel):
@@ -139,7 +139,7 @@ class MulticaCommands:
         for sub in config.workspaces:
             _, state = await poller.load_state(sub.workspace_id)
             status_label = "启用" if sub.enabled else "暂停"
-            last_ok = state.last_success_at.isoformat() if state.last_success_at else "无"
+            last_ok = beijing_time(state.last_success_at) or "无"
             lines.append(
                 f"- {sub.display_name()} ({sub.workspace_id})：{status_label}；"
                 f"事件 {','.join(sub.event_types) or 'all'}；"

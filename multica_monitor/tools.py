@@ -12,7 +12,7 @@ from yuki_plugin_sdk.results import ToolResult
 
 from .client import ActorDirectory, MulticaApiError, MulticaClient
 from .config import MulticaMonitorConfig, WorkspaceSubscription, issue_web_url, load_config
-from .polling import render_readable_mentions
+from .polling import beijing_time, render_readable_mentions
 
 # --- Input / Output Models ---
 
@@ -185,7 +185,7 @@ def _format_comment(raw: dict[str, Any], directory: ActorDirectory | None) -> Co
         author=author,
         author_type=author_type,
         author_id=author_id,
-        created_at=str(raw.get("created_at") or ""),
+        created_at=beijing_time(raw.get("created_at")),
         resolved=bool(raw.get("resolved_at")),
         pinned=bool(raw.get("pinned_at")),
         content=content,
@@ -277,7 +277,7 @@ class MulticaTools:
                     actor=actor,
                     comment_id=comment_id,
                     read=bool(item.get("read")),
-                    created_at=str(item.get("created_at") or ""),
+                    created_at=beijing_time(item.get("created_at")),
                     url=issue_web_url(config.app_url, sub.slug, issue_id or identifier),
                     body_preview=preview,
                 )
@@ -412,7 +412,7 @@ class MulticaTools:
             id=str(created.get("id") or ""),
             issue_id=issue_id,
             parent_id=str(parent).strip() if isinstance(parent, str) and parent.strip() else None,
-            created_at=str(created.get("created_at") or ""),
+            created_at=beijing_time(created.get("created_at")),
             url=issue_web_url(config.app_url, sub.slug, issue_id),
             trigger_outcomes=outcomes,
         )
